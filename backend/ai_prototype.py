@@ -33,10 +33,11 @@ chinese, jyutping, english
 Return only JSON, without explanations.
 """,
     )
-    if response.text is None:
+    response_text = response.text
+    if not response_text:
         raise ValueError("Gemini returned no text")
 
-    word_data = json.loads(response.text)
+    word_data = json.loads(response_text)
     translation = Translation.model_validate(word_data)
     chinese = translation.chinese
     jyutping = translation.jyutping
@@ -53,3 +54,5 @@ except json.JSONDecodeError:
     print("Gemini returned invalid JSON")
 except ValidationError:
     print("Gemini returned invalid translation data")
+except ValueError as e:
+    print(e)
